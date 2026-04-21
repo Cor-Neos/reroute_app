@@ -77,6 +77,60 @@ class Validators {
     return null;
   }
 
+  // Validate first name
+  static String? validateFirstName(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'First name is required';
+    }
+
+    if (value.length < minNameLength) {
+      return 'First name must be at least $minNameLength characters';
+    }
+
+    // Check if name contains only letters and spaces
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
+      return 'First name can only contain letters and spaces';
+    }
+
+    return null;
+  }
+
+  // Validate last name
+  static String? validateLastName(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Last name is required';
+    }
+
+    if (value.length < minNameLength) {
+      return 'Last name must be at least $minNameLength characters';
+    }
+
+    // Check if name contains only letters and spaces
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
+      return 'Last name can only contain letters and spaces';
+    }
+
+    return null;
+  }
+
+  // Validate middle name (optional, but if provided, should be valid)
+  static String? validateMiddleName(String? value) {
+    if (value == null || value.isEmpty) {
+      return null; // Middle name is optional
+    }
+
+    if (value.length < minNameLength) {
+      return 'Middle name must be at least $minNameLength characters';
+    }
+
+    // Check if name contains only letters and spaces
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
+      return 'Middle name can only contain letters and spaces';
+    }
+
+    return null;
+  }
+
   // Check password strength (returns strength level 0-4)
   static int getPasswordStrength(String password) {
     int strength = 0;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'config/supabase_config.dart';
 import 'providers/auth_provider.dart';
@@ -10,8 +11,21 @@ import 'utils/constants.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // Load environment variables from .env file
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (e) {
+    // .env file not found, will use fallback values
+    print('Warning: .env file not found. Using placeholder values.');
+  }
+  
   // Initialize Supabase
-  await SupabaseConfig.initialize();
+  try {
+    await SupabaseConfig.initialize();
+  } catch (e) {
+    print('Warning: Supabase initialization failed: $e');
+    print('Please set SUPABASE_URL and SUPABASE_ANON_KEY in .env file');
+  }
   
   // Initialize GetX dependencies
   Get.put(AuthProvider());

@@ -29,6 +29,75 @@ class AdminDashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Profile Section with Avatar
+              Center(
+                child: Obx(
+                  () => Column(
+                    children: [
+                      Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.deepOrange.shade100,
+                          border: Border.all(
+                            color: Colors.deepOrange,
+                            width: 2,
+                          ),
+                        ),
+                        child: authProvider.currentUser.value?.profilePicUrl !=
+                                null
+                            ? ClipOval(
+                                child: Image.network(
+                                  authProvider
+                                      .currentUser.value!.profilePicUrl!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  _getInitials(authProvider.userFullName),
+                                  style: TextStyle(
+                                    fontSize: 40,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.deepOrange,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        authProvider.userFullName,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.deepOrange.shade100,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Administrator',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.deepOrange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+
               // Welcome Section
               Container(
                 padding: const EdgeInsets.all(16),
@@ -258,5 +327,16 @@ class AdminDashboardScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getInitials(String fullName) {
+    List<String> names = fullName.split(' ');
+    String initials = '';
+    for (var name in names) {
+      if (name.isNotEmpty) {
+        initials += name[0].toUpperCase();
+      }
+    }
+    return initials.length > 2 ? initials.substring(0, 2) : initials;
   }
 }

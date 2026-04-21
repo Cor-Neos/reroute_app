@@ -17,7 +17,9 @@ class AuthService {
   Future<UserModel?> signUp({
     required String email,
     required String password,
-    required String fullName,
+    required String firstName,
+    required String lastName,
+    String? middleName,
     required String userType,
   }) async {
     try {
@@ -36,7 +38,10 @@ class AuthService {
       await _supabase.from('users').insert({
         'id': userId,
         'email': email,
-        'full_name': fullName,
+        'first_name': firstName,
+        'last_name': lastName,
+        'middle_name': middleName,
+        'profile_pic_url': null,
         'user_type': userType,
         'created_at': DateTime.now().toIso8601String(),
         'updated_at': DateTime.now().toIso8601String(),

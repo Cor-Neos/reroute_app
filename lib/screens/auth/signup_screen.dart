@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:reroute_app/providers/auth_provider.dart';
-import 'package:reroute_app/utils/validators.dart';
-import 'package:reroute_app/widgets/custom_widgets.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/validators.dart';
+import '../../widgets/custom_widgets.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -13,16 +13,20 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _fullNameController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _middleNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final RxBool _agreedToTerms = false.obs;
+  bool _agreedToTerms = false;
   final _authProvider = Get.find<AuthProvider>();
 
   @override
   void dispose() {
-    _fullNameController.dispose();
+    _firstNameController.dispose();
+    _middleNameController.dispose();
+    _lastNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -31,7 +35,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _handleSignUp() async {
     if (_formKey.currentState!.validate()) {
-      if (!_agreedToTerms.value) {
+      if (!_agreedToTerms) {
         Get.snackbar(
           'Terms Required',
           'Please agree to the terms and conditions',
@@ -45,7 +49,11 @@ class _SignupScreenState extends State<SignupScreen> {
       final success = await _authProvider.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        fullName: _fullNameController.text.trim(),
+        firstName: _firstNameController.text.trim(),
+        lastName: _lastNameController.text.trim(),
+        middleName: _middleNameController.text.trim().isEmpty
+            ? null
+            : _middleNameController.text.trim(),
         userType: 'user', // Default signup as user
       );
 
@@ -103,11 +111,35 @@ class _SignupScreenState extends State<SignupScreen> {
                   }
                   return const SizedBox.shrink();
                 }),
+                // Name fields in a row
+                Row(
+                  children: [
+                    Expanded(
+                      child: CustomTextField(
+                        label: 'First Name',
+                        hintText: 'First name',
+                        controller: _firstNameController,
+                        validator: Validators.validateFirstName,
+                        prefixIcon: const Icon(Icons.person_outlined),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CustomTextField(
+                        label: 'Last Name',
+                        hintText: 'Last name',
+                        controller: _lastNameController,
+                        validator: Validators.validateLastName,
+                        prefixIcon: const Icon(Icons.person_outlined),
+                      ),
+                    ),
+                  ],
+                ),
                 CustomTextField(
-                  label: 'Full Name',
-                  hintText: 'Enter your full name',
-                  controller: _fullNameController,
-                  validator: Validators.validateFullName,
+                  label: 'Middle Name (Optional)',
+                  hintText: 'Middle name',
+                  controller: _middleNameController,
+                  validator: Validators.validateMiddleName,
                   prefixIcon: const Icon(Icons.person_outlined),
                 ),
                 CustomTextField(
@@ -129,13 +161,11 @@ class _SignupScreenState extends State<SignupScreen> {
                     setState(() {});
                   },
                 ),
-                Obx(
-                  () => PasswordStrengthIndicator(
-                    strength: Validators.getPasswordStrength(
-                      _passwordController.text,
-                    ),
-                    password: _passwordController.text,
+                PasswordStrengthIndicator(
+                  strength: Validators.getPasswordStrength(
+                    _passwordController.text,
                   ),
+                  password: _passwordController.text,
                 ),
                 CustomTextField(
                   label: 'Confirm Password',
@@ -149,46 +179,48 @@ class _SignupScreenState extends State<SignupScreen> {
                   prefixIcon: const Icon(Icons.lock_outlined),
                 ),
                 const SizedBox(height: 16),
-                Obx(
-                  () => Row(
-                    children: [
-                      Checkbox(
-                        value: _agreedToTerms.value,
-                        onChanged: (value) {
-                          _agreedToTerms.value = value ?? false;
+                Row(
+                  children: [
+                    Checkbox(
+                      value: _agreedToTerms,
+                      onChanged: (value) {
+                        setState(() {
+                          _agreedToTerms = value ?? false;
+                        });
+                      },
+                      activeColor: Colors.blue,
+                    ),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _agreedToTerms = !_agreedToTerms;
+                          });
                         },
-                        activeColor: Colors.blue,
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            _agreedToTerms.value = !_agreedToTerms.value;
-                          },
-                          child: const Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: 'I agree to the ',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                  ),
+                        child: const Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'I agree to the ',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
                                 ),
-                                TextSpan(
-                                  text: 'Terms & Conditions',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.blue,
-                                  ),
+                              ),
+                              TextSpan(
+                                text: 'Terms & Conditions',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.blue,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 Obx(
